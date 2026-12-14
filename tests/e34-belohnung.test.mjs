@@ -38,3 +38,21 @@ test("Teilen-Mail nennt keine Meldungen mehr", () => {
   assert.equal(sfc.split("Verträge, Zeugnisse, Meldungen").length - 1, 0);
   assert.equal(sfc.split("HR-Dokumente (Verträge, Zeugnisse).").length - 1, 1);
 });
+
+// ─── X2 Design-Funde (referral-dashboard): Quelltext-Prüfung, kein DOM nötig ───────────────
+{
+  const { test: x2test } = await import("node:test");
+  const { default: x2assert } = await import("node:assert/strict");
+  const { readFileSync: x2read } = await import("node:fs");
+  const x2sfc = x2read(new URL("../src/wwElement.vue", import.meta.url), "utf8");
+  x2test("X2/F4: Zustand «nicht angemeldet» bietet einen sichtbaren Link «Anmelden» mit ?next=", () => {
+    x2assert.match(x2sfc, /<a class="hrk-anmelden" :href="anmeldenHref">Anmelden<\/a>/);
+    x2assert.match(x2sfc, /'\/anmelden\?next=' \+ encodeURIComponent/);
+    x2assert.match(x2sfc, /\.hrk-anmelden \{[^}]*min-height: var\(--hrk-tap-min, 44px\)[^}]*border-bottom: 2px solid var\(--hrk-gold/);
+    x2assert.doesNotMatch(x2sfc.match(/\.hrk-anmelden \{[^}]*\}/)[0], /background:\s*(?:#|var|rgb)/);
+  });
+  x2test("X2/F20: Link-Feld hat 16 px (iPhone zoomt nicht)", () => {
+    x2assert.match(x2sfc, /\.ref-dash__link-input \{[^}]*font-size: 16px/);
+  });
+
+}
