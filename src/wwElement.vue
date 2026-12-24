@@ -11,6 +11,7 @@
       <!-- Nicht eingeloggt -->
       <div v-else-if="uiState === 'authError'" class="hrk-card" role="alert">
         <p class="hrk-muted">Du musst eingeloggt sein, um deinen Empfehlungs-Code zu sehen.</p>
+        <p class="hrk-anmelden-wrap"><a class="hrk-anmelden" :href="anmeldenHref">Anmelden</a></p>
       </div>
 
       <!-- Ladefehler -->
@@ -166,6 +167,15 @@ export default {
   },
 
   computed: {
+    // X2/F4: «Anmelden» mit Rückweg auf diese Seite (auth-login wertet ?next= aus), Muster wie fristen-waechter.
+    anmeldenHref() {
+      try {
+        const win = (typeof wwLib !== 'undefined' && wwLib.getFrontWindow) ? wwLib.getFrontWindow() : (typeof window !== 'undefined' ? window : null);
+        const loc = win && win.location;
+        if (!loc) return '/anmelden';
+        return '/anmelden?next=' + encodeURIComponent((loc.pathname || '/') + (loc.search || ''));
+      } catch (e) { return '/anmelden'; }
+    },
     isEditing() {
       try {
         return !!(this.wwEditorState && this.wwEditorState.isEditing);
@@ -726,7 +736,7 @@ export default {
 .ref-dash__link-input {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: var(--hrk-fs-small);
+  font-size: 16px; /* X2/F20: unter 16 px zoomt das iPhone beim Antippen */
   color: var(--hrk-text-muted);
   cursor: pointer;
 }
@@ -781,4 +791,9 @@ export default {
   .ref-dash__code { letter-spacing: .10em; }
   .ref-dash__share-row { flex-direction: column; align-items: stretch; }
 }
+/* X2/F4: Text-Knopf «Anmelden» im Zustand «nicht angemeldet» (Stil A: Gold nur als Linie, wie .fwa-fw in fristen-waechter) */
+.hrk-anmelden { display: inline-flex; align-items: center; min-height: var(--hrk-tap-min, 44px); padding: 0 2px; background: none; border: 0; border-bottom: 2px solid var(--hrk-gold, #C3A359); border-radius: 0; color: var(--hrk-schiefer, #33475B); font: inherit; font-weight: var(--hrk-fw-semibold, 600); text-decoration: none; cursor: pointer; }
+.hrk-anmelden:hover { color: var(--hrk-schiefer-dark, #243444); }
+.hrk-anmelden:focus-visible { outline: 2px solid var(--hrk-schiefer, #33475B); outline-offset: 3px; }
+.hrk-anmelden-wrap { margin: var(--hrk-space-3, 12px) 0 0; }
 </style>
